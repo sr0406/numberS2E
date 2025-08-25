@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Number to Words (English & Spanish)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      padding: 40px;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 650px;
+      margin: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    input {
+      padding: 10px;
+      font-size: 18px;
+      width: 80%;
+      margin: 15px 0;
+    }
+    h2 {
+      margin-top: 25px;
+      color: #333;
+    }
+    .result {
+      font-size: 20px;
+      margin: 15px 0;
+      color: #0077cc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Number Translator</h1>
+    <p>Enter a number and see it in English & Spanish words</p>
+    <input type="text" id="numInput" placeholder="Enter a number (e.g. 204729.76)" oninput="translateNumber()">
+    
+    <h2>English</h2>
+    <div class="result" id="englishResult">—</div>
+    
+    <h2>Spanish</h2>
+    <div class="result" id="spanishResult">—</div>
+  </div>
+
+  <script>
+    // ENGLISH helper
+    function numberToEnglish(n) {
+      if (n === 0) return "Zero";
+      const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
+      const teens = ["Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+      const tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+      const thousands = ["","Thousand","Million","Billion"];
+
+      function chunkToWords(num) {
+        let str = "";
+        if (num >= 100) {
+          str += ones[Math.floor(num/100)] + " Hundred ";
+          num %= 100;
+        }
+        if (num >= 20) {
+          str += tens[Math.floor(num/10)] + " ";
+          num %= 10;
+        } else if (num >= 10) {
+          str += teens[num-10] + " ";
+          num = 0;
+        }
+        if (num > 0) str += ones[num] + " ";
+        return str.trim();
+      }
+
+      let word = "";
+      let chunkCount = 0;
+      while (n > 0) {
+        let chunk = n % 1000;
+        if (chunk > 0) {
+          word = chunkToWords(chunk) + " " + thousands[chunkCount] + " " + word;
+        }
+        n = Math.floor(n / 1000);
+        chunkCount++;
+      }
+      return word.trim();
+    }
+
+    // SPANISH helper
+    function numberToSpanish(n) {
+      if (n === 0) return "Cero";
+      const ones = ["","Uno","Dos","Tres","Cuatro","Cinco","Seis","Siete","Ocho","Nueve"];
+      const teens = ["Diez","Once","Doce","Trece","Catorce","Quince","Dieciséis","Diecisiete","Dieciocho","Diecinueve"];
+      const tens = ["","","Veinte","Treinta","Cuarenta","Cincuenta","Sesenta","Setenta","Ochenta","Noventa"];
+      const hundreds = ["","Ciento","Doscientos","Trescientos","Cuatrocientos","Quinientos","Seiscientos","Setecientos","Ochocientos","Novecientos"];
+      const thousands = ["","Mil","Millón","Millones"];
+
+      function chunkToWords(num) {
+        let str = "";
+        if (num === 100) return "Cien";
+        if (num >= 100) {
+          str += hundreds[Math.floor(num/100)] + " ";
+          num %= 100;
+        }
+        if (num >= 30) {
+          str += tens[Math.floor(num/10)];
+          if (num % 10 !== 0) str += " y " + ones[num%10];
+        } else if (num >= 20) {
+          if (num === 20) str += "Veinte";
+          else str += "Veinti" + ones[num%10].toLowerCase();
+        } else if (num >= 10) {
+          str += teens[num-10];
+        } else if (num > 0) {
+          str += ones[num];
+        }
+        return str.trim();
+      }
+
+      let word = "";
+      let chunkCount = 0;
+      while (n > 0) {
+        let chunk = n % 1000;
+        if (chunk > 0) {
+          if (chunkCount === 1 && chunk === 1) {
+            word = "Mil " + word;
+          } else if (chunkCount === 2) {
+            word = chunkToWords(chunk) + " Millón " + word;
+          } else {
+            word = chunkToWords(chunk) + " " + (thousands[chunkCount]||"") + " " + word;
+          }
+        }
+        n = Math.floor(n / 1000);
+        chunkCount++;
+      }
+      return word.trim();
+    }
+
+    // MAIN TRANSLATOR
+    function translateNumber() {
+      let input = document.getElementById("numInput").value.trim();
+      if (input === "" || isNaN(input)) {
+        document.getElementById("englishResult").innerText = "—";
+        document.getElementById("spanishResult").innerText = "—";
+        return;
+      }
+      
+      let parts = input.split(".");
+      let integerPart = parseInt(parts[0], 10);
+      let decimalPart = parts.length > 1 ? parts[1] : "";
+
+      // Normalize decimals (2 digits)
+      if (decimalPart.length === 1) decimalPart = decimalPart + "0";
+      if (decimalPart.length > 2) decimalPart = decimalPart.substring(0,2);
+
+      let englishWords = numberToEnglish(integerPart);
+      let spanishWords = numberToSpanish(integerPart);
+
+      if (decimalPart !== "") {
+        let decVal = parseInt(decimalPart, 10);
+        if (decVal > 0) {
+          englishWords += " point " + numberToEnglish(decVal);
+          spanishWords += " con " + numberToSpanish(decVal).toLowerCase();
+        }
+      }
+
+      document.getElementById("englishResult").innerText = englishWords;
+      document.getElementById("spanishResult").innerText = spanishWords;
+    }
+  </script>
+</body>
+</html>
